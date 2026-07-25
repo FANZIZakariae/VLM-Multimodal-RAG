@@ -1,0 +1,19 @@
+.env
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# All runtime data stays local and must never be committed.
+data/uploads/*
+data/page_images/*
+data/faiss_index/*
+data/model_cache/*
+data/tmp/*
+data/test_tmp/*
+!data/uploads/.gitkeep
+!data/page_images/.gitkeep
+!data/faiss_index/.gitkeep
+!data/model_cache/.gitkeep
+!data/tmp/.gitkeep
+

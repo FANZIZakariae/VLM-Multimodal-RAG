@@ -1,0 +1,2 @@
+"""Multimodal RAG assistant package."""
+

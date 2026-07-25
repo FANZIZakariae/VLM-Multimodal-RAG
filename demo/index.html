@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Interactive static portfolio demonstration of a local-first multimodal RAG assistant."
+    />
+    <meta name="theme-color" content="#071713" />
+    <title>Multimodal RAG Assistant — Portfolio Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to the demo</a>
+
+    <div class="demo-disclosure" role="note">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 2 2 20h20L12 2Zm0 5.8 1 7.2h-2l1-7.2Zm0 10.7a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4Z" />
+      </svg>
+      <span>
+        <strong>Interactive portfolio simulation.</strong>
+        Responses and processing states are pre-scripted; no file is uploaded and no AI service is called.
+      </span>
+    </div>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Knowledge base controls">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path d="M8 6.5h11l5 5V25.5H8z" />
+              <path d="M19 6.5v5h5M12 16h8M12 20h6" />
+              <circle cx="23.5" cy="23.5" r="5.5" />
+              <path d="m27.5 27.5 3 3" />
+            </svg>
+          </div>
+          <div>
+            <p class="eyebrow">Multimodal systems</p>
+            <p class="brand-name">RAG Intelligence</p>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-heading">
+            <span>Knowledge base</span>
+            <span class="step-label">01</span>
+          </div>
+
+          <label class="field-label" for="provider">Vision provider</label>
+          <div class="select-wrap">
+            <select id="provider" aria-describedby="provider-note">
+              <option value="ollama">Ollama (local)</option>
+              <option value="gemini">Gemini API</option>
+            </select>
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="m6 8 4 4 4-4" />
+            </svg>
+          </div>
+
+          <div class="model-readout">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div>
+              <span>Model</span>
+              <strong id="model-name">qwen3-vl:2b</strong>
+            </div>
+          </div>
+          <p class="field-help" id="provider-note">
+            Local inference is represented in this static walkthrough.
+          </p>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-heading">
+            <span>Demo documents</span>
+            <span class="step-label">02</span>
+          </div>
+
+          <label class="upload-zone" for="file-input" id="upload-zone" hidden>
+            <input
+              id="file-input"
+              type="file"
+              multiple
+              accept=".txt,.md,.docx,.pdf,.png,.jpg,.jpeg"
+            />
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" />
+              </svg>
+            </span>
+            <span class="upload-title">Choose demonstration files</span>
+            <span class="upload-copy">PDF, DOCX, TXT, PNG or JPG</span>
+            <span class="upload-privacy">Names only — files never leave your browser</span>
+          </label>
+
+          <button class="text-button" id="sample-button" type="button">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M4 3.5h8l4 4v9H4zM12 3.5v4h4M7 11h6M7 14h4" />
+            </svg>
+            Restore sample documents
+          </button>
+
+          <ul class="file-list" id="file-list" aria-label="Selected documents"></ul>
+
+          <button class="primary-button" id="process-button" type="button">
+            <span class="button-label">Process documents</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="m7 4 6 6-6 6" />
+            </svg>
+          </button>
+
+          <div class="index-status" id="index-status" aria-live="polite">
+            <span class="index-status-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20">
+                <ellipse cx="10" cy="5" rx="6" ry="2.5" />
+                <path d="M4 5v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5" />
+              </svg>
+            </span>
+            <div>
+              <span>Vector index</span>
+              <strong id="index-status-label">3 sample files selected</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="secondary-button" id="clear-button" type="button">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M4 6h12M8 3.5h4M6 6l.7 10h6.6L14 6M8.5 9v4.5M11.5 9v4.5" />
+            </svg>
+            Reset demo
+          </button>
+          <div class="privacy-note">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M10 2.5 16 5v4.3c0 3.7-2.4 6.6-6 8.2-3.6-1.6-6-4.5-6-8.2V5z" />
+              <path d="m7.5 10 1.6 1.6 3.6-3.8" />
+            </svg>
+            <span><strong>Safe demo:</strong> all displayed documents and results are fictional.</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-panel" id="main-content">
+        <header class="topbar">
+          <button
+            class="mobile-menu"
+            id="mobile-menu"
+            type="button"
+            aria-label="Open knowledge base controls"
+            aria-expanded="false"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <div class="topbar-title">
+            <span class="topbar-kicker">VLM / RAG</span>
+            <span class="topbar-divider" aria-hidden="true"></span>
+            <span>Multimodal intelligence laboratory</span>
+          </div>
+          <nav class="view-tabs" role="tablist" aria-label="Project views">
+            <button
+              id="chat-tab"
+              class="view-tab active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="chat-view"
+              data-view="chat"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 4h14v10H9l-4 3v-3H3zM7 8h6M7 11h4" /></svg>
+              Live demo
+            </button>
+            <button
+              id="architecture-tab"
+              class="view-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="architecture-view"
+              data-view="architecture"
+              tabindex="-1"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="4" cy="10" r="2" /><circle cx="16" cy="5" r="2" /><circle cx="16" cy="15" r="2" /><path d="m5.8 9.2 8.3-3.4M5.8 10.8l8.3 3.4" /></svg>
+              System graph
+            </button>
+          </nav>
+          <div class="app-state" id="app-state">
+            <span class="app-state-dot" aria-hidden="true"></span>
+            <span id="app-state-label">Ready to index</span>
+          </div>
+        </header>
+
+        <div class="ambient-stage" aria-hidden="true">
+          <div class="ambient-grid-plane"></div>
+          <div class="ambient-vignette"></div>
+          <div class="ambient-orb ambient-orb-a"></div>
+          <div class="ambient-orb ambient-orb-b"></div>
+          <div class="ambient-background-core">
+            <i class="ambient-core-ring ring-a"></i>
+            <i class="ambient-core-ring ring-b"></i>
+            <i class="ambient-core-ring ring-c"></i>
+            <span></span>
+          </div>
+          <svg class="ambient-paths" viewBox="0 0 1200 800" preserveAspectRatio="none">
+            <path id="ambient-path-a" d="M-30 620 C250 510 330 230 620 300 S930 590 1240 370" />
+            <path id="ambient-path-b" d="M130 20 C270 230 520 130 680 390 S960 740 1210 650" />
+            <path id="ambient-path-c" d="M-40 260 C220 350 430 690 720 570 S1010 170 1240 250" />
+            <circle r="3"><animateMotion dur="12s" repeatCount="indefinite"><mpath href="#ambient-path-a" /></animateMotion></circle>
+            <circle r="2"><animateMotion dur="9s" begin="-4s" repeatCount="indefinite"><mpath href="#ambient-path-b" /></animateMotion></circle>
+            <circle r="2.5"><animateMotion dur="14s" begin="-7s" repeatCount="indefinite"><mpath href="#ambient-path-c" /></animateMotion></circle>
+          </svg>
+          <span class="ambient-coordinate coordinate-a">VECTOR / 384D</span>
+          <span class="ambient-coordinate coordinate-b">CONTEXT / LIVE</span>
+          <span class="ambient-coordinate coordinate-c">GROUND / 03</span>
+        </div>
+
+        <div class="workspace">
+          <section
+            class="view-panel chat-view"
+            id="chat-view"
+            role="tabpanel"
+            aria-labelledby="chat-tab"
+          >
+          <section class="intro" id="intro-section" aria-labelledby="page-title">
+            <div class="intro-copy">
+              <p class="hero-signal"><i aria-hidden="true"></i> Case 04 · Interactive intelligence</p>
+              <h1 id="page-title">
+                Evidence in.<br /><span>Decisions out.</span>
+              </h1>
+              <p class="intro-description">
+                A multimodal RAG system that reads reports, sees inspection images,
+                retrieves the right evidence, and explains every answer.
+              </p>
+              <div class="hero-actions">
+                <button class="hero-primary" id="hero-process-button" type="button">
+                  <span>Launch the investigation</span>
+                  <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6" /></svg>
+                </button>
+                <button class="hero-secondary" id="hero-architecture-button" type="button">
+                  Explore the system
+                </button>
+              </div>
+              <div class="hero-proof" aria-label="System capabilities">
+                <span><b>03</b> evidence sources</span>
+                <span><b>100%</b> grounded responses</span>
+                <span><b>LOCAL</b> private by default</span>
+              </div>
+            </div>
+
+            <div class="intelligence-visual" id="intelligence-visual">
+              <div class="visual-grid" aria-hidden="true"></div>
+              <div class="visual-orbit-label orbit-label-top"><i></i> INGEST</div>
+              <div class="visual-orbit-label orbit-label-right"><i></i> RETRIEVE</div>
+              <div class="visual-orbit-label orbit-label-bottom"><i></i> GROUND</div>
+
+              <div
+                class="knowledge-scene"
+                id="knowledge-scene"
+                tabindex="0"
+                role="img"
+                aria-label="Interactive three-dimensional RAG knowledge core. Drag or use arrow keys to rotate."
+              >
+                <div class="scene-tilt" id="scene-tilt" aria-hidden="true">
+                  <div class="orbit-ring orbit-ring-one">
+                    <i></i><i></i><i></i><i></i>
+                  </div>
+                  <div class="orbit-ring orbit-ring-two">
+                    <i></i><i></i><i></i>
+                  </div>
+                  <div class="orbit-ring orbit-ring-three"><i></i><i></i></div>
+
+                  <div class="core-sphere">
+                    <span class="sphere-grid sphere-grid-a"></span>
+                    <span class="sphere-grid sphere-grid-b"></span>
+                    <span class="sphere-glint"></span>
+                    <div class="core-label"><small>MULTIMODAL</small><strong>VLM</strong><span>CORE</span></div>
+                  </div>
+
+                  <div class="floating-document floating-pdf">
+                    <small>04 PAGES</small><strong>PDF</strong><span>REPORT</span>
+                  </div>
+                  <div class="floating-document floating-image">
+                    <small>VISUAL</small><strong>IMAGE</strong><span>P-204</span>
+                  </div>
+                  <div class="floating-document floating-safety">
+                    <small>08 PAGES</small><strong>PDF</strong><span>SAFETY</span>
+                  </div>
+                  <div class="floating-chunk">
+                    <small>RETRIEVED</small><strong>[01]</strong><i></i><i></i><i></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="data-stream stream-left" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="data-stream stream-right" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="visual-hud">
+                <span><i></i> CORE ONLINE</span>
+                <b>DRAG TO ROTATE</b>
+                <span>QWEN3-VL / FAISS</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="processing-panel" id="processing-panel" hidden aria-live="polite">
+            <div class="processing-head">
+              <div class="processing-orbit" aria-hidden="true">
+                <span></span>
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 3.5h9l5 5v12H5zM14 3.5v5h5M8 13h8M8 16h5" />
+                </svg>
+              </div>
+              <div>
+                <p class="eyebrow accent">Building knowledge base</p>
+                <h2 id="processing-title">Reading selected documents…</h2>
+              </div>
+              <strong id="processing-percent">12%</strong>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="12"
+              aria-label="Document processing progress"
+            >
+              <span id="progress-bar"></span>
+            </div>
+            <ol class="processing-steps" id="processing-steps">
+              <li class="active"><span></span>Reading files</li>
+              <li><span></span>Analyzing visuals</li>
+              <li><span></span>Creating chunks</li>
+              <li><span></span>Building FAISS</li>
+            </ol>
+          </section>
+
+          <section class="chat-section" id="chat-section" aria-label="Chat messages" hidden>
+            <div class="messages" id="messages" aria-live="polite"></div>
+          </section>
+          </section>
+
+          <section
+            class="view-panel architecture-view"
+            id="architecture-view"
+            role="tabpanel"
+            aria-labelledby="architecture-tab"
+            hidden
+          >
+            <div class="graph-shell" id="architecture-graph">
+              <div class="graph-toolbar">
+                <div class="graph-brand">
+                  <span class="graph-live" aria-hidden="true"></span>
+                  <strong>RAG GRAPH</strong>
+                  <span id="graph-status" aria-live="polite">Ready</span>
+                </div>
+                <div class="graph-controls" aria-label="Graph controls">
+                  <button id="graph-run" class="graph-run" type="button">
+                    <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7 5 7 5-7 5z" /></svg>
+                    Run flow
+                  </button>
+                  <span class="graph-control-divider" aria-hidden="true"></span>
+                  <button id="graph-zoom-out" type="button" aria-label="Zoom out">−</button>
+                  <output id="graph-zoom-label" aria-label="Current zoom">100%</output>
+                  <button id="graph-zoom-in" type="button" aria-label="Zoom in">+</button>
+                  <button id="graph-fit" type="button">Fit</button>
+                </div>
+              </div>
+
+              <div
+                class="graph-viewport"
+                id="graph-viewport"
+                tabindex="0"
+                aria-label="Interactive multimodal RAG architecture graph. Drag to pan, use controls to zoom, or select a node."
+              >
+                <div class="graph-space" id="graph-space">
+                  <div class="graph-stage" id="graph-stage">
+                    <span class="graph-lane-label indexing-label">INDEX BUILD</span>
+                    <span class="graph-lane-label query-label">ANSWER RUN</span>
+                    <span class="graph-lane-rule" aria-hidden="true"></span>
+
+                    <svg class="graph-edges" viewBox="0 0 1460 720" aria-hidden="true">
+                      <defs>
+                        <marker id="graph-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+                          <path d="M0,0 L8,4 L0,8 Z" />
+                        </marker>
+                        <filter id="graph-glow" x="-40%" y="-40%" width="180%" height="180%">
+                          <feGaussianBlur stdDeviation="3" result="blur" />
+                          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                        </filter>
+                      </defs>
+
+                      <path id="edge-pdf-parser" class="graph-edge" data-from="pdf" data-to="parser" d="M164 108 C208 108 210 145 255 145" />
+                      <path id="edge-docx-parser" class="graph-edge" data-from="docx" data-to="parser" d="M164 216 C208 216 211 171 255 171" />
+                      <path id="edge-image-vision" class="graph-edge image-edge" data-from="image" data-to="vision" d="M164 324 C210 324 211 319 255 319" />
+                      <path id="edge-parser-chunk" class="graph-edge" data-from="parser" data-to="chunk" d="M410 159 C445 159 438 232 475 232" />
+                      <path id="edge-vision-chunk" class="graph-edge image-edge" data-from="vision" data-to="chunk" d="M410 319 C447 319 437 250 475 250" />
+                      <path id="edge-chunk-embed" class="graph-edge" data-from="chunk" data-to="embed" d="M630 239 C650 239 660 239 680 239" />
+                      <path id="edge-embed-faiss" class="graph-edge" data-from="embed" data-to="faiss" d="M835 239 C852 239 861 239 880 239" />
+
+                      <path id="edge-question-qembed" class="graph-edge query-edge" data-from="question" data-to="qembed" d="M190 577 C211 577 224 577 245 577" />
+                      <path id="edge-qembed-retrieve" class="graph-edge query-edge" data-from="qembed" data-to="retrieve" d="M400 577 C432 577 432 559 465 559" />
+                      <path id="edge-faiss-retrieve" class="graph-edge memory-edge" data-from="faiss" data-to="retrieve" d="M957 278 C957 398 542 398 542 520" />
+                      <path id="edge-retrieve-context" class="graph-edge query-edge" data-from="retrieve" data-to="context" d="M620 559 C639 559 654 559 675 559" />
+                      <path id="edge-context-router" class="graph-edge query-edge" data-from="context" data-to="router" d="M830 559 C848 559 857 548 875 548" />
+                      <path id="edge-router-qwen" class="graph-edge provider-edge" data-from="router" data-to="qwen" data-provider="ollama" d="M970 548 C995 548 991 467 1025 467" />
+                      <path id="edge-router-gemini" class="graph-edge provider-edge optional-edge" data-from="router" data-to="gemini" data-provider="gemini" d="M970 548 C996 548 993 627 1025 627" />
+                      <path id="edge-qwen-answer" class="graph-edge provider-edge" data-from="qwen" data-to="answer" data-provider="ollama" d="M1170 467 C1194 467 1185 533 1210 533" />
+                      <path id="edge-gemini-answer" class="graph-edge provider-edge optional-edge" data-from="gemini" data-to="answer" data-provider="gemini" d="M1170 627 C1194 627 1185 551 1210 551" />
+                      <path id="edge-answer-end" class="graph-edge query-edge" data-from="answer" data-to="end" d="M1355 542 C1363 542 1368 542 1378 542" />
+
+                      <circle class="graph-particle input-particle" r="3"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#edge-pdf-parser" /></animateMotion></circle>
+                      <circle class="graph-particle image-particle" r="3"><animateMotion dur="2.1s" begin="-.7s" repeatCount="indefinite"><mpath href="#edge-image-vision" /></animateMotion></circle>
+                      <circle class="graph-particle" r="3"><animateMotion dur="1.7s" begin="-.3s" repeatCount="indefinite"><mpath href="#edge-chunk-embed" /></animateMotion></circle>
+                      <circle class="graph-particle memory-particle" r="3"><animateMotion dur="3s" begin="-1.4s" repeatCount="indefinite"><mpath href="#edge-faiss-retrieve" /></animateMotion></circle>
+                      <circle class="graph-particle query-particle" r="3"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#edge-retrieve-context" /></animateMotion></circle>
+                      <circle class="graph-particle provider-particle qwen-particle" r="3"><animateMotion dur="2.2s" begin="-.9s" repeatCount="indefinite"><mpath href="#edge-router-qwen" /></animateMotion></circle>
+                      <circle class="graph-particle provider-particle gemini-particle" r="3"><animateMotion dur="2.2s" begin="-.9s" repeatCount="indefinite"><mpath href="#edge-router-gemini" /></animateMotion></circle>
+                    </svg>
+
+                    <button class="graph-node source-node pdf-node" data-node="pdf" data-tech="PyMuPDF · page text + rendered pages" style="--node-x: 44px; --node-y: 76px" type="button">
+                      <span>FILE</span><strong>PDF</strong><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node source-node docx-node" data-node="docx" data-tech="python-docx · paragraphs + tables" style="--node-x: 44px; --node-y: 184px" type="button">
+                      <span>FILE</span><strong>DOCX</strong><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node source-node image-node" data-node="image" data-tech="Pillow · PNG / JPG visual input" style="--node-x: 44px; --node-y: 292px" type="button">
+                      <span>FILE</span><strong>IMAGE</strong><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+
+                    <button class="graph-node process-node" data-node="parser" data-tech="PyMuPDF + DOCX · text extraction" style="--node-x: 255px; --node-y: 120px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>EXTRACT</span><strong>Document parser</strong><em>PyMuPDF · DOCX</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node vision-node" data-node="vision" data-tech="Qwen3-VL · page and image understanding" style="--node-x: 255px; --node-y: 280px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>VISION</span><strong>Visual analysis</strong><em>Qwen3-VL</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node" data-node="chunk" data-tech="LangChain · chunks + source metadata" style="--node-x: 475px; --node-y: 200px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>TRANSFORM</span><strong>Chunk + metadata</strong><em>LangChain</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node" data-node="embed" data-tech="Multilingual MiniLM · normalized vectors" style="--node-x: 680px; --node-y: 200px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>EMBED</span><strong>Vectorize</strong><em>MiniLM</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node memory-node" data-node="faiss" data-tech="FAISS · persistent local vector index" style="--node-x: 880px; --node-y: 200px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>MEMORY</span><strong>FAISS index</strong><em>vectors + metadata</em><i class="port port-out port-bottom" aria-hidden="true"></i>
+                    </button>
+
+                    <button class="graph-node process-node query-start-node" data-node="question" data-tech="Streamlit · user question" style="--node-x: 45px; --node-y: 540px" type="button">
+                      <span>INPUT</span><strong>User question</strong><em>Streamlit</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node" data-node="qembed" data-tech="MiniLM · query embedding" style="--node-x: 245px; --node-y: 540px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>EMBED</span><strong>Query vector</strong><em>MiniLM</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node retrieval-node" data-node="retrieve" data-tech="FAISS similarity search · top-k evidence" style="--node-x: 465px; --node-y: 520px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><i class="port port-top" aria-hidden="true"></i><span>RETRIEVE</span><strong>Top-k evidence</strong><em>FAISS search</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node" data-node="context" data-tech="LangChain · numbered passages + linked images" style="--node-x: 675px; --node-y: 520px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>GROUND</span><strong>Context builder</strong><em>text + visuals</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+
+                    <button class="graph-node router-node" data-node="router" data-tech="Provider adapter · local or Gemini route" style="--node-x: 875px; --node-y: 500px" type="button">
+                      <span><small>ROUTE</small><strong>VLM</strong></span><i class="port port-in" aria-hidden="true"></i><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node provider-node local-node" data-node="qwen" data-tech="Ollama · Qwen3-VL local inference" style="--node-x: 1025px; --node-y: 430px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>LOCAL</span><strong>Qwen3-VL</strong><em>Ollama</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node provider-node cloud-node" data-node="gemini" data-tech="Gemini API · optional cloud provider" style="--node-x: 1025px; --node-y: 590px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>OPTIONAL</span><strong>Gemini</strong><em>API adapter</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node process-node answer-graph-node" data-node="answer" data-tech="Grounded response · inline source citations" style="--node-x: 1210px; --node-y: 505px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><span>OUTPUT</span><strong>Answer</strong><em>citations [1] [2]</em><i class="port port-out" aria-hidden="true"></i>
+                    </button>
+                    <button class="graph-node end-node" data-node="end" data-tech="Grounded answer returned to the chat" style="--node-x: 1378px; --node-y: 515px" type="button">
+                      <i class="port port-in" aria-hidden="true"></i><strong>END</strong>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="graph-footer">
+                <div class="graph-legend" aria-label="Graph legend">
+                  <span><i class="legend-index"></i>Index</span>
+                  <span><i class="legend-query"></i>Query</span>
+                  <span><i class="legend-vision"></i>Vision</span>
+                </div>
+                <div class="graph-tech-rail" aria-label="Technology shortcuts">
+                  <button type="button" data-focus-node="parser">PyMuPDF</button>
+                  <button type="button" data-focus-node="chunk">LangChain</button>
+                  <button type="button" data-focus-node="faiss">FAISS</button>
+                  <button type="button" data-focus-node="qwen">Qwen3-VL</button>
+                  <button type="button" data-focus-node="gemini">Gemini</button>
+                </div>
+                <span class="graph-hint">drag · zoom · select</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <form class="chat-composer" id="chat-form">
+          <label class="sr-only" for="question-input">Ask a question about the indexed documents</label>
+          <div class="composer-inner">
+            <svg class="composer-search" aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 5 5" />
+            </svg>
+            <input
+              id="question-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Index the sample documents to start asking questions"
+              disabled
+            />
+            <button id="send-button" type="submit" aria-label="Send question" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m4 12 16-8-5 16-3-6zM12 14l8-10" />
+              </svg>
+            </button>
+          </div>
+          <p>
+            Demo responses are selected from a fixed synthetic dataset.
+            <button type="button" id="about-demo-button">How this demo works</button>
+          </p>
+        </form>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <dialog class="source-dialog" id="source-dialog" aria-labelledby="source-dialog-title">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow accent">Retrieved evidence</p>
+          <h2 id="source-dialog-title">Synthetic source</h2>
+        </div>
+        <button type="button" class="icon-button" id="close-dialog" aria-label="Close source">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" /></svg>
+        </button>
+      </div>
+      <div class="dialog-body" id="dialog-body"></div>
+    </dialog>
+
+    <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-dialog-title">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow accent">Portfolio transparency</p>
+          <h2 id="about-dialog-title">How this static demo works</h2>
+        </div>
+        <button type="button" class="icon-button" id="close-about-dialog" aria-label="Close explanation">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" /></svg>
+        </button>
+      </div>
+      <div class="dialog-body prose">
+        <p>
+          This page recreates the interaction design of the working Python application
+          using only HTML, CSS, and JavaScript, so it can run on GitHub Pages.
+        </p>
+        <ul>
+          <li>Processing progress and AI responses are deliberately simulated.</li>
+          <li>Selected file contents are never read or sent anywhere.</li>
+          <li>Every displayed fact comes from a fictional sample dataset.</li>
+          <li>The repository contains the real Streamlit, LangChain, FAISS, and VLM implementation.</li>
+        </ul>
+      </div>
+    </dialog>
+  </body>
+</html>

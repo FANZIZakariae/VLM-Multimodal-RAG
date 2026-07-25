@@ -1,0 +1,9 @@
+Multimodal RAG Demo
+
+The demonstration assistant indexes text, office documents, PDF pages, and
+images. It uses multilingual embeddings and FAISS to retrieve relevant
+information before asking a vision-language model to produce a grounded answer.
+
+For this synthetic example, the project code is VLM-042 and the target
+retrieval accuracy is 92 percent.
+
