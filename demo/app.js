@@ -1,89 +1,94 @@
 const sampleFiles = [
   {
-    name: "pump-inspection-p204.png",
-    type: "PNG",
-    detail: "1536 × 1024 · inspection photo",
+    name: "car-door-photo.jpg",
+    type: "JPG",
+    detail: "1536 × 1024 · phone photo",
   },
   {
-    name: "P-204_maintenance_report.pdf",
+    name: "car_insurance_policy.pdf",
     type: "PDF",
-    detail: "4 pages · incident report",
+    detail: "16 pages · insurance policy",
   },
   {
-    name: "site_safety_procedure.pdf",
+    name: "repair_quote.pdf",
     type: "PDF",
-    detail: "8 pages · safety procedure",
+    detail: "2 pages · garage quote",
   },
 ];
 
 const sourceCatalog = {
   photo: {
-    title: "pump-inspection-p204.png",
+    title: "car-door-photo.jpg",
     label: "Visual analysis · Image",
     distance: "0.132",
     tags: ["Image", "Vision analysis", "Visual supplied to VLM"],
     excerpt:
-      "Industrial pump P-204 is connected to a dark motor and silver pipework. Amber liquid is leaking from the right-side discharge flange and pooling on the floor. A red warning indicator is illuminated, and the pressure gauge reads approximately 6 bar.",
+      "A blue car is parked on a flat surface, seen from the side. There is one dent with a zigzag crack in the paint in the middle of the door area. The windows, the wheels and the rest of the body look undamaged. No other vehicle is visible.",
     visual: true,
   },
-  incident: {
-    title: "P-204_maintenance_report.pdf",
-    label: "Page 1 · Incident summary",
+  cover: {
+    title: "car_insurance_policy.pdf",
+    label: "Page 12 · Parked vehicles",
     distance: "0.176",
-    tags: ["PDF page", "Page 1", "Extracted text"],
+    tags: ["PDF page", "Page 12", "Extracted text"],
     excerpt:
-      "Asset P-204 — Incident recorded 14 May 2026 at 09:40. Amber process fluid observed at the discharge flange while the gauge indicated 6.1 bar. The pump was taken offline and the event was classified High priority.",
-    pdfPage: "incident",
+      "Damage while the car is parked is covered, including when the other driver is unknown. The policyholder pays the first 300 of each claim. The insurer pays the rest, up to the value of the car.",
+    pdfPage: "cover",
   },
-  actions: {
-    title: "P-204_maintenance_report.pdf",
-    label: "Page 2 · Corrective actions",
+  claim: {
+    title: "car_insurance_policy.pdf",
+    label: "Page 14 · How to claim",
     distance: "0.204",
-    tags: ["PDF page", "Page 2", "Extracted text"],
+    tags: ["PDF page", "Page 14", "Extracted text"],
     excerpt:
-      "Required work: isolate and lock out P-204; contain the spill; replace the discharge-flange EPDM gasket; inspect the flange faces; tighten bolts to 48 N·m in a cross pattern; then perform a dry inspection and controlled restart between 5.5 and 6.5 bar.",
-    pdfPage: "actions",
+      "Report the damage within 5 days. Send at least one photo and a written repair quote. Wait for written approval before the repair starts: work done without approval may not be paid back.",
+    pdfPage: "claim",
   },
-  safety: {
-    title: "site_safety_procedure.pdf",
-    label: "Page 4 · Isolation procedure",
+  quote: {
+    title: "repair_quote.pdf",
+    label: "Page 1 · Repair quote",
     distance: "0.229",
-    tags: ["PDF page", "Page 4", "Retrieved context"],
+    tags: ["PDF page", "Page 1", "Extracted table"],
     excerpt:
-      "Never tighten, loosen, or inspect a leaking flange while the line is pressurized. Stop the equipment, isolate all energy sources, verify zero-energy state, and apply lockout/tagout before maintenance begins.",
-    pdfPage: "safety",
+      "Quote of 14 May 2026. Dent repair on the door: 460.00. Paint: 240.00. Checks and cleaning: 80.00. Total: 780.00. The quote is valid for 30 days.",
+    pdfPage: "quote",
   },
 };
 
 const responses = {
+  covered: {
+    html:
+      "<strong>Yes, it is covered.</strong> Your photo shows a dent in the door of a parked car [1], and your policy covers damage while the car is parked, even when the other driver is unknown [2]. <strong>You pay the first 300</strong> and the insurer pays the rest.",
+    sources: ["photo", "cover"],
+  },
   describeImage: {
     html:
-      "The image shows a <strong>teal centrifugal pump labeled P-204</strong> connected to a dark electric motor and silver pipework. Amber liquid is visibly dripping from the right-side discharge flange and pooling on the floor. A <strong>red warning light is illuminated</strong>, while the analog gauge reads approximately <strong>6 bar</strong>. [1]",
+      "The photo shows a <strong>blue parked car with one dent in the door</strong> and a zigzag crack in the paint. The windows, the wheels and the rest of the body look undamaged, and no other vehicle is visible. [1]",
     sources: ["photo"],
+  },
+  steps: {
+    html:
+      "First, <strong>report the damage within 5 days</strong>. Send your photo and the repair quote with it: you already have both. Then <strong>wait for written approval before the repair starts</strong>, because work done without approval may not be paid back. [1] [2] [3]",
+    sources: ["claim", "photo", "quote"],
+  },
+  cost: {
+    html:
+      "The garage quote is <strong>780.00</strong> in total [1]. Your policy says you pay the first 300 [2], so <strong>you would pay 300.00 and the insurer 480.00</strong>.",
+    sources: ["quote", "cover"],
   },
   readPdf: {
     html:
-      "The maintenance report records a <strong>high-priority flange leak on pump P-204</strong> at 09:40 on 14 May 2026. It says the pump was taken offline at 6.1 bar. The prescribed repair is to isolate the pump, contain the spill, replace the EPDM gasket, inspect the flange faces, torque the bolts to <strong>48 N·m in a cross pattern</strong>, and verify a controlled restart between 5.5 and 6.5 bar. [1] [2]",
-    sources: ["incident", "actions"],
-  },
-  combined: {
-    html:
-      "The technician should <strong>not restart or tighten the live flange</strong>. First, stop and isolate P-204, verify a zero-energy state, and apply lockout/tagout. Then contain the visible spill before replacing the gasket and inspecting the flange. This combines the visual evidence with the report and site procedure. [1] [2] [3]",
-    sources: ["photo", "actions", "safety"],
-  },
-  asset: {
-    html:
-      "P-204 is a centrifugal pump with a documented <strong>high-priority discharge-flange leak</strong>. The photo shows the leak, warning indicator, and gauge near 6 bar; the incident PDF records 6.1 bar and requires gasket replacement before a controlled restart. [1] [2]",
-    sources: ["photo", "incident"],
+      "Page 12 says that <strong>damage while the car is parked is covered</strong>, including when the other driver is unknown, and that you pay the first 300 of each claim. Page 14 asks you to report the damage within 5 days, with a photo and a repair quote, and to wait for written approval before the repair. [1] [2]",
+    sources: ["cover", "claim"],
   },
   french: {
     html:
-      "L’image montre une <strong>fuite de liquide ambré au niveau de la bride de refoulement de la pompe P-204</strong>, avec un voyant rouge allumé et une pression proche de 6 bar. Le rapport demande d’arrêter et d’isoler la pompe, de remplacer le joint EPDM, puis de contrôler le redémarrage entre 5,5 et 6,5 bar. [1] [2]",
-    sources: ["photo", "actions"],
+      "La photo montre <strong>une bosse sur la portière d’une voiture en stationnement</strong>. Le contrat couvre ce dommage, même si l’autre conducteur est inconnu : <strong>vous payez les 300 premiers</strong>, l’assureur paie le reste. Il faut déclarer le dommage sous 5 jours et attendre un accord écrit avant la réparation. [1] [2] [3]",
+    sources: ["photo", "cover", "claim"],
   },
   unsupported: {
     html:
-      "The indexed demonstration documents do not contain enough information to answer that question. Try asking me to <strong>describe the inspection image</strong>, <strong>read the maintenance PDF</strong>, or <strong>combine both sources into a safe first action</strong>.",
+      "Your documents do not contain enough information to answer that question. Try asking <strong>is the damage on my car covered?</strong>, <strong>how much would I pay?</strong> or <strong>what should I do first?</strong>",
     sources: [],
   },
   custom: {
@@ -329,8 +334,8 @@ async function processDocuments() {
 
   const stages = [
     [0, 12, "Reading selected documents…"],
-    [0, 27, `Extracted ${state.sampleMode ? 13 : state.files.length + 2} document sections`],
-    [1, 45, "Analyzing the pump image and PDF pages…"],
+    [0, 27, `Extracted ${state.sampleMode ? 19 : state.files.length + 2} document sections`],
+    [1, 45, "Looking at the car photo and the PDF pages…"],
     [1, 61, "Visual descriptions ready"],
     [2, 76, "Splitting content into retrieval chunks…"],
     [3, 90, "Loading multilingual embeddings…"],
@@ -357,7 +362,7 @@ async function processDocuments() {
   elements.heroProcessButton.querySelector("span").textContent = "Rebuild the investigation";
   elements.indexStatus.classList.add("ready");
   elements.indexStatusLabel.textContent = state.sampleMode
-    ? "18 chunks · index ready"
+    ? "26 chunks · index ready"
     : `${state.files.length} file shell${state.files.length === 1 ? "" : "s"} · demo ready`;
   elements.appState.classList.add("ready");
   elements.appStateLabel.textContent = "Knowledge base ready";
@@ -373,7 +378,7 @@ async function processDocuments() {
   addAssistantWelcome();
   showToast(
     state.sampleMode
-      ? "Knowledge base ready: 18 retrieval chunks indexed."
+      ? "Knowledge base ready: 26 retrieval chunks indexed."
       : "Interaction shell ready. Custom file contents were not read."
   );
   elements.questionInput.focus({ preventScroll: true });
@@ -416,7 +421,7 @@ function addMessage(role, html, { thinking = false } = {}) {
 
 function addAssistantWelcome() {
   const copy = state.sampleMode
-    ? "The synthetic knowledge base is ready. I can inspect the pump photo, extract precise actions from the maintenance PDF, and combine both with the safety procedure—with supporting sources."
+    ? "Your files are ready: a photo of a dented car door, an insurance policy and a repair quote. Ask me, for example: is the damage on my car covered?"
     : "The interaction shell is ready. Because this is a static GitHub Pages demo, custom file contents were not read. Reload the synthetic samples for grounded example answers.";
   addMessage("assistant", copy);
 }
@@ -425,53 +430,28 @@ function getResponse(question) {
   if (!state.sampleMode) return responses.custom;
 
   const normalized = question.toLocaleLowerCase();
-  if (
-    normalized.includes("français") ||
-    normalized.includes("francais") ||
-    normalized.includes("résume") ||
-    normalized.includes("resume")
-  ) {
+  const has = (...words) => words.some((word) => normalized.includes(word));
+
+  if (has("français", "francais", "résume", "resume", "voiture", "couvert", "assurance", "photo montre")) {
     return responses.french;
   }
-  if (
-    normalized.includes("first") ||
-    normalized.includes("technician") ||
-    normalized.includes("combine") ||
-    normalized.includes("safety") ||
-    normalized.includes("safe") ||
-    normalized.includes("lockout") ||
-    normalized.includes("restart")
-  ) {
-    return responses.combined;
+  if (has("how much", "cost", "price", "quote", "total", "deductible", "excess", "do i pay", "i pay", "would i pay", "300", "780")) {
+    return responses.cost;
   }
-  if (
-    normalized.includes("image") ||
-    normalized.includes("photo") ||
-    normalized.includes("picture") ||
-    normalized.includes("see") ||
-    normalized.includes("visual") ||
-    normalized.includes("describe")
-  ) {
+  if (has("first", "should i", "next", "how do i", "claim", "report", "steps", "deadline", "how long", "days", "approval", "repair")) {
+    return responses.steps;
+  }
+  if (has("cover", "insured", "insurance pay", "insurer pay")) {
+    return responses.covered;
+  }
+  if (has("image", "photo", "picture", "see ", "visual", "describe", "look")) {
     return responses.describeImage;
   }
-  if (
-    normalized.includes("pdf") ||
-    normalized.includes("report") ||
-    normalized.includes("recommend") ||
-    normalized.includes("action") ||
-    normalized.includes("torque") ||
-    normalized.includes("gasket") ||
-    normalized.includes("incident")
-  ) {
+  if (has("pdf", "policy", "contract", "page", "say", "rule", "parked")) {
     return responses.readPdf;
   }
-  if (
-    normalized.includes("p-204") ||
-    normalized.includes("pump") ||
-    normalized.includes("leak") ||
-    normalized.includes("pressure")
-  ) {
-    return responses.asset;
+  if (has("damage", "dent", "door", "scratch", "car", "insur")) {
+    return responses.covered;
   }
   return responses.unsupported;
 }
@@ -546,11 +526,11 @@ async function askQuestion(question) {
 function imageMarkup() {
   return `
     <figure class="inspection-visual">
-      <img src="./assets/pump-inspection-p204.png" alt="Synthetic industrial inspection scene showing pump P-204, a leaking right-side flange, an illuminated red warning light, and a gauge near 6 bar." />
+      <img src="./assets/car-door-photo.jpg" alt="Drawing used as a sample photo: a blue parked car, seen from the side, with a dent and a zigzag crack in the door." />
       <figcaption>
-        <span><i class="evidence-dot leak"></i> Visible flange leak</span>
-        <span><i class="evidence-dot alert"></i> Warning indicator active</span>
-        <span><i class="evidence-dot gauge"></i> Gauge ≈ 6 bar</span>
+        <span><i class="evidence-dot alert"></i> Dent in the door</span>
+        <span><i class="evidence-dot"></i> Cracked paint</span>
+        <span><i class="evidence-dot gauge"></i> Windows and wheels intact</span>
       </figcaption>
     </figure>
   `;
@@ -558,40 +538,42 @@ function imageMarkup() {
 
 function pdfMarkup(pageType) {
   const pages = {
-    incident: {
-      page: "01 / 04",
-      heading: "Incident summary",
-      code: "INC-2026-0514",
+    cover: {
+      page: "12 / 16",
+      sender: "Car insurance policy",
+      heading: "Parked vehicles",
+      code: "CAR-4471",
       rows: [
-        ["Asset", "Pump P-204"],
-        ["Detected", "14 May 2026 · 09:40"],
-        ["Observed", "Amber fluid at discharge flange"],
-        ["Pressure", "6.1 bar"],
-        ["Priority", "High · equipment offline"],
+        ["Covered", "Damage while the car is parked"],
+        ["Other driver", "Covered, even if unknown"],
+        ["You pay", "The first 300 of each claim"],
+        ["Insurer pays", "The rest, up to the value of the car"],
       ],
     },
-    actions: {
-      page: "02 / 04",
-      heading: "Corrective action plan",
-      code: "WO-204-118",
+    claim: {
+      page: "14 / 16",
+      sender: "Car insurance policy",
+      heading: "How to claim",
+      code: "CAR-4471",
       rows: [
-        ["01", "Isolate and lock out pump P-204"],
-        ["02", "Contain spill with absorbent barrier"],
-        ["03", "Replace discharge-flange EPDM gasket"],
-        ["04", "Torque bolts to 48 N·m, cross pattern"],
-        ["05", "Controlled restart at 5.5–6.5 bar"],
+        ["01", "Report the damage within 5 days"],
+        ["02", "Send at least one photo"],
+        ["03", "Send a written repair quote"],
+        ["04", "Wait for written approval"],
+        ["05", "Then start the repair"],
       ],
     },
-    safety: {
-      page: "04 / 08",
-      heading: "Pressurized-line isolation",
-      code: "SOP-MEC-017",
+    quote: {
+      page: "01 / 02",
+      sender: "Garage",
+      heading: "Repair quote",
+      code: "Q-2026-118",
       rows: [
-        ["Rule", "Never work on a pressurized leaking flange"],
-        ["Step 1", "Stop equipment and isolate energy"],
-        ["Step 2", "Verify zero-energy state"],
-        ["Step 3", "Apply lockout/tagout"],
-        ["Release", "Authorized technician only"],
+        ["Dent repair", "460.00"],
+        ["Paint", "240.00"],
+        ["Checks and cleaning", "80.00"],
+        ["Total", "780.00"],
+        ["Date", "14 May 2026 · valid 30 days"],
       ],
     },
   };
@@ -604,7 +586,7 @@ function pdfMarkup(pageType) {
       </div>
       <div class="pdf-sheet">
         <div class="pdf-sheet-head">
-          <div><span>North Plant · Maintenance</span><strong>${escapeText(page.heading)}</strong></div>
+          <div><span>${escapeText(page.sender)}</span><strong>${escapeText(page.heading)}</strong></div>
           <b>${escapeText(page.code)}</b>
         </div>
         <div class="pdf-rule"></div>
@@ -616,7 +598,7 @@ function pdfMarkup(pageType) {
             )
             .join("")}
         </div>
-        <div class="pdf-signoff">Synthetic demonstration document · no real operational data</div>
+        <div class="pdf-signoff">Invented sample document · no real person or company</div>
       </div>
     </div>
   `;

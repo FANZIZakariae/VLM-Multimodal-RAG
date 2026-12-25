@@ -4,11 +4,11 @@ This folder contains a dependency-free, premium interactive presentation of the
 working multimodal RAG application. It is designed for GitHub Pages and uses
 only HTML, CSS, and JavaScript.
 
-The included synthetic case study combines an industrial inspection image,
-a multi-page maintenance incident report, and a safety procedure. Visitors can
-ask the assistant to describe visual evidence, extract exact PDF instructions,
-or reason across all three sources. The inspection image in `assets/` was
-generated specifically for this fictional portfolio example.
+The included invented case answers an everyday question: "Is the damage on my
+car covered?" It combines a photo of a dented car door, a car insurance policy
+and a repair quote. Visitors can ask what the photo shows, what the policy says,
+how much they would pay, or what to do first. The picture in `assets/` was drawn
+for this example.
 
 The interface has two presentation tabs:
 

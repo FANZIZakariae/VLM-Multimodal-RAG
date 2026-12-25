@@ -4757,7 +4757,7 @@ body::before {
 }
 
 .chat-view .welcome-card::after {
-  content: "CASE / P-204";
+  content: "CASE / CAR DOOR";
   position: absolute;
   top: 18px;
   right: 20px;
@@ -5665,7 +5665,7 @@ body::-webkit-scrollbar-thumb,
 }
 
 .chat-section::after {
-  content: "SESSION / P-204     CONTEXT / 18     STATUS / GROUNDED";
+  content: "SESSION / CAR DOOR     CONTEXT / 26     STATUS / GROUNDED";
   position: absolute;
   right: 26px;
   bottom: 18px;

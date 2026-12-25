@@ -2,7 +2,7 @@
 
 # Private Multimodal RAG
 
-### Grounded answers across technical reports, tables, and inspection images
+### Grounded answers across your documents, tables, and photos
 
 A local-first knowledge assistant that combines **document parsing, visual understanding, semantic retrieval, and source-aware generation** across PDF, DOCX, text, and image collections.
 
@@ -39,7 +39,7 @@ A local-first knowledge assistant that combines **document parsing, visual under
 </a>
 
 <p align="center">
-  <sub>Click the preview to investigate a fictional industrial maintenance case.</sub>
+  <sub>Click the preview and ask: “Is the damage on my car covered?” (invented documents)</sub>
 </p>
 
 > [!IMPORTANT]
@@ -49,7 +49,7 @@ A local-first knowledge assistant that combines **document parsing, visual under
 
 ## The business problem
 
-Operational knowledge is rarely contained in a single clean text file. Maintenance teams, analysts, and support engineers work across reports, manuals, tables, scanned pages, diagrams, and inspection photographs. Conventional text search misses visual evidence, while a generic chatbot may answer without showing where the information came from.
+The answer is rarely in a single clean text file. It is spread across contracts, policies, reports, tables, scanned pages, and photos. Conventional text search misses visual evidence, while a generic chatbot may answer without showing where the information came from.
 
 <table>
   <tr>
@@ -103,10 +103,9 @@ This project demonstrates a practical response: **retrieve the smallest relevant
 
 | Team | Example question | Expected value |
 |---|---|---|
-| **Industrial maintenance** | “Which observed condition conflicts with the safety procedure?” | Connect inspection images with report and manual evidence |
 | **Quality assurance** | “What did the report record, and where is it documented?” | Accelerate traceable incident review |
 | **Technical support** | “Which procedure applies to this component?” | Retrieve relevant guidance without opening every document |
-| **Insurance and inspection** | “Which visual evidence supports the reported damage?” | Bring images and written claims into one investigation |
+| **Insurance and claims** | “Is the damage in this photo covered?” | Bring photos, policies, and quotes into one answer |
 | **Research and consulting** | “What conclusion is supported across these reports and charts?” | Synthesize mixed evidence with source references |
 | **Internal knowledge teams** | “Can this be answered from our private documentation?” | Provide a local alternative to external document chat services |
 
